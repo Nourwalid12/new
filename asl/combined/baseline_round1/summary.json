@@ -1,0 +1,233 @@
+{
+  "run": "C:\\Users\\HP\\Downloads\\sign-language-recognition-main\\sign-language-recognition-main\\asl\\combined\\reports\\rf_run_20261116_234757",
+  "quick": false,
+  "created": "2026-11-16T23:50:58",
+  "labels": [
+    "bathroom",
+    "can",
+    "doctor",
+    "drink",
+    "eat",
+    "emergency",
+    "enough",
+    "fine",
+    "go",
+    "headache",
+    "hello",
+    "help",
+    "home",
+    "hospital",
+    "hungry",
+    "i",
+    "me",
+    "medicine",
+    "need",
+    "no",
+    "not",
+    "ok",
+    "pain",
+    "please",
+    "sick",
+    "sorry",
+    "stop",
+    "thank you",
+    "thirsty",
+    "tired",
+    "understand",
+    "wait",
+    "want",
+    "water",
+    "where",
+    "worry",
+    "yes"
+  ],
+  "clips": 592,
+  "wlasl_clips": 292,
+  "friend_clips": 300,
+  "signers": 53,
+  "chance_accuracy": 0.027,
+  "left_out": {
+    "too few hand frames / invalid": 2,
+    "in exclude.csv": 23
+  },
+  "results": {
+    "A_wlasl_only": {
+      "ALL test clips": {
+        "test_clips": 592,
+        "correct": 315,
+        "incorrect": 277,
+        "accuracy": 0.5321,
+        "macro_precision": 0.5631,
+        "macro_recall": 0.6347,
+        "macro_f1": 0.5386,
+        "weighted_f1": 0.5206,
+        "top3_accuracy": 0.75
+      },
+      "test clips from WLASL signers": {
+        "test_clips": 292,
+        "correct": 201,
+        "incorrect": 91,
+        "accuracy": 0.6884,
+        "macro_precision": 0.6857,
+        "macro_recall": 0.6698,
+        "macro_f1": 0.6546,
+        "weighted_f1": 0.668,
+        "top3_accuracy": 0.8801
+      },
+      "test clips from FRIENDS": {
+        "test_clips": 300,
+        "correct": 114,
+        "incorrect": 186,
+        "accuracy": 0.38,
+        "macro_precision": 0.7506,
+        "macro_recall": 0.3898,
+        "macro_f1": 0.4582,
+        "weighted_f1": 0.4513,
+        "top3_accuracy": 0.6233
+      },
+      "friend P_S02": {
+        "test_clips": 60,
+        "correct": 14,
+        "incorrect": 46,
+        "accuracy": 0.2333,
+        "macro_precision": 1.0,
+        "macro_recall": 0.2333,
+        "macro_f1": 0.3545,
+        "weighted_f1": 0.3545,
+        "top3_accuracy": 0.4167
+      },
+      "friend P_S03": {
+        "test_clips": 122,
+        "correct": 70,
+        "incorrect": 52,
+        "accuracy": 0.5738,
+        "macro_precision": 0.9226,
+        "macro_recall": 0.5686,
+        "macro_f1": 0.6518,
+        "weighted_f1": 0.6545,
+        "top3_accuracy": 0.7951
+      },
+      "friend P_S04": {
+        "test_clips": 8,
+        "correct": 1,
+        "incorrect": 7,
+        "accuracy": 0.125,
+        "macro_precision": 1.0,
+        "macro_recall": 0.125,
+        "macro_f1": 0.2222,
+        "weighted_f1": 0.2222,
+        "top3_accuracy": 0.5
+      },
+      "friend P_S06": {
+        "test_clips": 110,
+        "correct": 29,
+        "incorrect": 81,
+        "accuracy": 0.2636,
+        "macro_precision": 0.6579,
+        "macro_recall": 0.2567,
+        "macro_f1": 0.3319,
+        "weighted_f1": 0.338,
+        "top3_accuracy": 0.5545
+      },
+      "model_file": "C:\\Users\\HP\\Downloads\\sign-language-recognition-main\\sign-language-recognition-main\\asl\\models\\rf\\asl_wlasl_only_rf.pkl",
+      "final_fit_seconds": 1.4,
+      "cv_fit_seconds_total": 6.3,
+      "inference_ms_per_sign": 94.92,
+      "model_size_mb": 3.0,
+      "settings": {
+        "max_features": "sqrt",
+        "min_samples_leaf": 2
+      }
+    },
+    "B_combined": {
+      "ALL test clips": {
+        "test_clips": 592,
+        "correct": 350,
+        "incorrect": 242,
+        "accuracy": 0.5912,
+        "macro_precision": 0.6059,
+        "macro_recall": 0.5967,
+        "macro_f1": 0.5687,
+        "weighted_f1": 0.581,
+        "top3_accuracy": 0.8412
+      },
+      "test clips from WLASL signers": {
+        "test_clips": 292,
+        "correct": 191,
+        "incorrect": 101,
+        "accuracy": 0.6541,
+        "macro_precision": 0.7318,
+        "macro_recall": 0.6403,
+        "macro_f1": 0.64,
+        "weighted_f1": 0.6488,
+        "top3_accuracy": 0.9007
+      },
+      "test clips from FRIENDS": {
+        "test_clips": 300,
+        "correct": 159,
+        "incorrect": 141,
+        "accuracy": 0.53,
+        "macro_precision": 0.6281,
+        "macro_recall": 0.456,
+        "macro_f1": 0.5058,
+        "weighted_f1": 0.5674,
+        "top3_accuracy": 0.7833
+      },
+      "friend P_S02": {
+        "test_clips": 60,
+        "correct": 23,
+        "incorrect": 37,
+        "accuracy": 0.3833,
+        "macro_precision": 0.6667,
+        "macro_recall": 0.3833,
+        "macro_f1": 0.4359,
+        "weighted_f1": 0.4359,
+        "top3_accuracy": 0.5667
+      },
+      "friend P_S03": {
+        "test_clips": 122,
+        "correct": 77,
+        "incorrect": 45,
+        "accuracy": 0.6311,
+        "macro_precision": 0.9625,
+        "macro_recall": 0.6333,
+        "macro_f1": 0.7236,
+        "weighted_f1": 0.7218,
+        "top3_accuracy": 0.8115
+      },
+      "friend P_S04": {
+        "test_clips": 8,
+        "correct": 3,
+        "incorrect": 5,
+        "accuracy": 0.375,
+        "macro_precision": 1.0,
+        "macro_recall": 0.375,
+        "macro_f1": 0.5455,
+        "weighted_f1": 0.5455,
+        "top3_accuracy": 1.0
+      },
+      "friend P_S06": {
+        "test_clips": 110,
+        "correct": 56,
+        "incorrect": 54,
+        "accuracy": 0.5091,
+        "macro_precision": 0.8638,
+        "macro_recall": 0.5073,
+        "macro_f1": 0.5941,
+        "weighted_f1": 0.5984,
+        "top3_accuracy": 0.8545
+      },
+      "model_file": "C:\\Users\\HP\\Downloads\\sign-language-recognition-main\\sign-language-recognition-main\\asl\\models\\rf\\asl_combined_rf.pkl",
+      "final_fit_seconds": 1.6,
+      "cv_fit_seconds_total": 11.7,
+      "inference_ms_per_sign": 89.86,
+      "model_size_mb": 5.4,
+      "settings": {
+        "max_features": "sqrt",
+        "min_samples_leaf": 2
+      }
+    }
+  },
+  "total_minutes": 3.3,
+  "machine": "Windows-11-10.0.26300-SP0"
+}

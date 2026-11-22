@@ -1,0 +1,41 @@
+﻿gloss,arabic,english,scenario,wlasl_clips,wlasl_signers,reference_url
+help,مساعدة,Help,Asking for help,22,15,/static/asl_ref/help.mp4
+need,محتاج,Need,Asking for help,18,14,/static/asl_ref/need.mp4
+can,ممكن,Can,Asking for help,20,13,
+sick,تعبان / عيّان,Sick,Health,17,14,
+tired,تعبان,Tired,Health,16,14,
+headache,صداع,Headache,Medical,17,12,
+pain,ألم,Pain,Medical,10,9,/static/asl_ref/pain.mp4
+hurt,ألم / وجع,Hurt,Medical,12,10,
+doctor,دكتور,Doctor,Medical,19,14,
+medicine,دواء,Medicine,Medical,18,14,/static/asl_ref/medicine.mp4
+hospital,مستشفى,Hospital,Emergency,13,13,/static/asl_ref/hospital.mp4
+emergency,طوارئ,Emergency,Emergency,7,7,
+water,ماء,Water,Basic needs,18,15,
+drink,يشرب,Drink,Basic needs,35,18,
+thirsty,عطشان,Thirsty,Basic needs,12,12,
+food,أكل,Food,Basic needs,12,12,
+eat,يأكل,Eat,Basic needs,19,16,
+hungry,جعان,Hungry,Basic needs,12,12,/static/asl_ref/hungry.mp4
+want,عاوز,Want,Basic needs,19,16,
+not,مش,Not,Basic needs,14,12,
+understand,فاهم,Understand,Communication,14,14,
+wait,استنى,Wait,Communication,18,16,
+please,من فضلك,Please,Communication,15,14,
+enough,كفاية,Enough,Communication,10,10,/static/asl_ref/enough.mp4
+stop,قف / كفاية,Stop,Communication,11,11,/static/asl_ref/stop.mp4
+thank you,شكراً,Thank you,Social,14,11,
+hello,أهلاً,Hello,Social,13,13,/static/asl_ref/hello.mp4
+sorry,آسف,Sorry,Social,14,12,/static/asl_ref/sorry.mp4
+yes,نعم,Yes,Social,22,17,
+no,لا,No,Social,22,18,/static/asl_ref/no.mp4
+ok,تمام,OK,Social,14,11,/static/asl_ref/ok.mp4
+go,يروح,Go,Daily life,26,17,
+home,البيت,Home,Daily life,16,15,
+fine,كويس,Fine,Daily life,22,16,
+worry,قلق,Worry,Daily life,12,12,/static/asl_ref/worry.mp4
+where,فين,Where,Questions,15,15,/static/asl_ref/where.mp4
+bathroom,الحمام,Bathroom,Questions,16,15,
+toilet,الحمام,Toilet,Questions,13,11,
+i,أنا,I,Pronoun,7,7,/static/asl_ref/i.mp4
+me,أنا,Me,Pronoun,9,9,/static/asl_ref/me.mp4

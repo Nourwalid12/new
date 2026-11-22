@@ -1,0 +1,11 @@
+model,test_fold,val_fold,train_signers,val_signers,test_signers,overlap_train_test,overlap_val_test,overlap_train_val
+A_wlasl_only,0,1,30,10,10,0,0,0
+A_wlasl_only,1,2,29,10,11,0,0,0
+A_wlasl_only,2,3,29,10,11,0,0,0
+A_wlasl_only,3,4,29,10,11,0,0,0
+A_wlasl_only,4,0,30,9,10,0,0,0
+B_combined,0,1,32,11,10,0,0,0
+B_combined,1,2,31,11,11,0,0,0
+B_combined,2,3,31,11,11,0,0,0
+B_combined,3,4,32,10,11,0,0,0
+B_combined,4,0,33,10,10,0,0,0

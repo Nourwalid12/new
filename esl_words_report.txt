@@ -1,0 +1,31 @@
+Source folder : C:\Users\HP\Downloads\Egyptian Sign Language\Egyptian Sign Language\dataset - rebirth
+Output CSV    : esl_words.csv
+frame-step=1 stride=3 max-windows=8 min-motion=0.02 mirror=yes
+
+class                videos  w/hand  windows
+3amel eh                  6       6       23
+3rabia                   10      10      132
+alam                      6       6       59
+bkrh                      6       6       22
+docktor                   6       6       94
+ehtrem nfsk              10      10       11
+ermy wra dhrk             9       9       95
+fatan                     8       8      119
+flos                      7       7       30
+fokk many                10      10       60
+hba hba                   8       8        1
+khatbty                   8       7       35
+ktab                      7       7       69
+makar                     8       8       65
+manzel                    8       8      102
+meraty                    6       6       15
+mohands                   8       8       28
+moshwash                  7       7       29
+msh 3waz                 12      12       53
+sadak                     7       7       35
+shbak                     9       9       38
+whashny                   6       6       84
+whda whda                 9       9       94
+yshtm                    10      10       42
+
+Rows written: 1335

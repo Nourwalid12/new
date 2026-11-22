@@ -1,0 +1,95 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Syne', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #0f172a, #020617);
+  color: white;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  gap: 40px;
+  width: 90%;
+  max-width: 1200px;
+}
+
+/* Glass card */
+.pane {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Camera section */
+.camera {
+  flex: 1;
+  text-align: center;
+}
+
+.camera img {
+  width: 100%;
+  border-radius: 15px;
+  margin-top: 10px;
+}
+
+/* Status */
+#camStatus {
+  margin-top: 10px;
+  color: #22c55e;
+  font-size: 14px;
+}
+
+/* Main section */
+.main {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Title */
+h1 {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+/* Big number */
+#numberVal {
+  font-size: 120px;
+  font-weight: 800;
+  margin: 20px 0;
+  color: #38bdf8;
+  text-shadow: 0 0 30px rgba(56, 189, 248, 0.7);
+}
+
+/* Badge */
+#badge {
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-weight: bold;
+  display: inline-block;
+  transition: 0.3s;
+}
+
+/* States */
+.no-hand {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.detected {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}

@@ -1,0 +1,17 @@
+﻿id,arabic,english,purpose
+need_help,أنا محتاج مساعدة,I need help,Asking for help
+tired,أنا تعبان,I feel sick / tired,Health
+headache,عندي صداع,I have a headache,Medical
+pain,عندي ألم,I have pain,Medical
+need_doctor,محتاج دكتور,I need a doctor,Medical
+go_hospital,عاوز أروح المستشفى,I want to go to the hospital,Emergency
+thirsty_water,أنا عطشان، عاوز ماء,"I'm thirsty, I want water",Basic needs
+hungry_food,أنا جعان، عاوز أكل,"I'm hungry, I want food",Basic needs
+not_understand,مش فاهم الكلام,I don't understand,Communication
+can_help,ممكن تساعدني؟,Can you help me?,Asking for help
+thanks,شكراً ليك,Thank you,Social
+wait_please,استنى من فضلك,"Wait, please",Communication
+go_home,أنا عاوز أروح البيت,I want to go home,Daily life
+where_bathroom,فين الحمام؟,Where is the bathroom?,Questions
+fine_worried,أنا كويس، متقلقش,"I'm fine, don't worry",Daily life
+no_sign,(بدون إشارة),no sign / random movement,control

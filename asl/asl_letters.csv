@@ -1,0 +1,27 @@
+﻿gloss,arabic,english,scenario,reference_url,how
+letter_a,حرف A,Letter A,ASL alphabet,/static/asl_ref/letters/letter_a.jpg,"fist, thumb straight up beside the index finger"
+letter_b,حرف B,Letter B,ASL alphabet,/static/asl_ref/letters/letter_b.jpg,"flat hand, fingers together and up, thumb folded across the palm"
+letter_c,حرف C,Letter C,ASL alphabet,/static/asl_ref/letters/letter_c.jpg,curved hand like the letter C
+letter_d,حرف D,Letter D,ASL alphabet,/static/asl_ref/letters/letter_d.jpg,"index finger up, other fingertips touch the thumb (round)"
+letter_e,حرف E,Letter E,ASL alphabet,/static/asl_ref/letters/letter_e.jpg,"fingertips bent down over the thumb, thumb tucked across"
+letter_f,حرف F,Letter F,ASL alphabet,/static/asl_ref/letters/letter_f.jpg,"index tip touches thumb tip, other 3 fingers up"
+letter_g,حرف G,Letter G,ASL alphabet,/static/asl_ref/letters/letter_g.jpg,"index finger and thumb point sideways, parallel"
+letter_h,حرف H,Letter H,ASL alphabet,/static/asl_ref/letters/letter_h.jpg,index + middle fingers point sideways together
+letter_i,حرف I,Letter I,ASL alphabet,/static/asl_ref/letters/letter_i.jpg,"fist, LITTLE finger up"
+letter_j,حرف J – ارسم حرف J في الهوا بالصباع الصغير,Letter J,ASL alphabet,/static/asl_ref/letters/letter_j.jpg,I-hand (little finger up) and DRAW a J in the air (down and curve)
+letter_k,حرف K,Letter K,ASL alphabet,/static/asl_ref/letters/letter_k.jpg,"index up, middle forward, thumb between them"
+letter_l,حرف L,Letter L,ASL alphabet,/static/asl_ref/letters/letter_l.jpg,index up and thumb out: an L shape
+letter_m,حرف M – الإبهام تحت 3 صوابع,Letter M,ASL alphabet,/static/asl_ref/letters/letter_m.jpg,"fist, thumb UNDER 3 fingers (index, middle, ring), fingertips down"
+letter_n,حرف N – الإبهام تحت صباعين,Letter N,ASL alphabet,/static/asl_ref/letters/letter_n.jpg,"fist, thumb UNDER 2 fingers (index, middle), fingertips down"
+letter_o,حرف O,Letter O,ASL alphabet,/static/asl_ref/letters/letter_o.jpg,all fingertips touch the thumb: round O
+letter_p,حرف P,Letter P,ASL alphabet,/static/asl_ref/letters/letter_p.jpg,like K but pointing DOWN
+letter_q,حرف Q,Letter Q,ASL alphabet,/static/asl_ref/letters/letter_q.jpg,like G but pointing DOWN
+letter_r,حرف R – السبابة والوسطى متقاطعين,Letter R,ASL alphabet,/static/asl_ref/letters/letter_r.jpg,index and middle fingers CROSSED
+letter_s,حرف S – الإبهام قدام الصوابع,Letter S,ASL alphabet,/static/asl_ref/letters/letter_s.jpg,"fist, thumb ACROSS the front of the fingers"
+letter_t,حرف T – الإبهام بين السبابة والوسطى,Letter T,ASL alphabet,/static/asl_ref/letters/letter_t.jpg,"fist, thumb tucked between index and middle finger"
+letter_u,حرف U – السبابة والوسطى لزق في بعض,Letter U,ASL alphabet,/static/asl_ref/letters/letter_u.jpg,"index + middle up, TOGETHER (not crossed)"
+letter_v,حرف V,Letter V,ASL alphabet,/static/asl_ref/letters/letter_v.jpg,"index + middle up, apart (V)"
+letter_w,حرف W,Letter W,ASL alphabet,/static/asl_ref/letters/letter_w.jpg,"index, middle, ring up and apart (W)"
+letter_x,حرف X,Letter X,ASL alphabet,/static/asl_ref/letters/letter_x.jpg,index finger bent like a hook
+letter_y,حرف Y,Letter Y,ASL alphabet,/static/asl_ref/letters/letter_y.jpg,"thumb and little finger out, others folded"
+letter_z,حرف Z – ارسم حرف Z في الهوا بالسبابة,Letter Z,ASL alphabet,/static/asl_ref/letters/letter_z.jpg,index finger DRAWS a Z in the air

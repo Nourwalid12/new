@@ -1,0 +1,92 @@
+{
+  "RandomForest": {
+    "accuracy": 0.8751,
+    "macro_f1": 0.8733,
+    "seconds": 32.5
+  },
+  "MLP": {
+    "accuracy": 0.8748,
+    "macro_f1": 0.8747,
+    "seconds": 15.6
+  },
+  "best": "MLP",
+  "ms_per_letter": 0.65,
+  "model_file": "C:\\Users\\HP\\Downloads\\sign-language-recognition-main\\sign-language-recognition-main\\asl\\models\\alphabet\\asl_alphabet.pkl",
+  "top_confusions": [
+    [
+      "U",
+      "R",
+      421
+    ],
+    [
+      "R",
+      "U",
+      327
+    ],
+    [
+      "N",
+      "M",
+      296
+    ],
+    [
+      "T",
+      "S",
+      296
+    ],
+    [
+      "Z",
+      "X",
+      200
+    ],
+    [
+      "M",
+      "N",
+      153
+    ],
+    [
+      "T",
+      "N",
+      144
+    ],
+    [
+      "A",
+      "T",
+      137
+    ],
+    [
+      "C",
+      "O",
+      113
+    ],
+    [
+      "M",
+      "E",
+      101
+    ],
+    [
+      "E",
+      "S",
+      100
+    ],
+    [
+      "N",
+      "T",
+      100
+    ],
+    [
+      "X",
+      "Z",
+      99
+    ],
+    [
+      "Q",
+      "X",
+      96
+    ],
+    [
+      "D",
+      "Z",
+      80
+    ]
+  ]
+}

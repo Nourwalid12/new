@@ -1,0 +1,11 @@
+{% extends "portal_base.html" %}{% block body %}
+<p><a href="{{url_for('portal.admin')}}">← all sessions</a></p>
+<h1>{{s.name}} <span class="muted" style="font-size:.8rem">{{s.code}}</span></h1>
+<div class="card"><b>Link:</b> <code>{{link}}</code> · target {{s.target}}/sign · <a href="{{url_for('portal.admin_export',code=s.code)}}">export CSV</a></div>
+<div class="card"><h2>Samples per sign (all signers)</h2><table><tr><th>Sign</th><th>Clips</th><th></th></tr>
+{% for g in signs %}{% set n = per_sign.get(g,0) %}<tr><td>{{g}}</td><td>{{n}}</td><td style="width:40%"><div class="bar"><div style="width:{{ [100, (100*n/(s.target*([per_signer|length,1]|max)))|int]|min }}%"></div></div></td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Samples per signer</h2><table><tr><th>Signer</th>{% for g in signs %}<th>{{g}}</th>{% endfor %}<th>Total</th></tr>
+{% for signer, row in matrix.items() %}<tr><td><b>{{signer}}</b> <span class="muted">{{names.get(signer.upper(),"")}}</span></td>{% for g in signs %}{% set n=row.get(g,0) %}<td class="{{'ok' if n>=s.target else ('warn' if n>0 else 'muted')}}">{{n}}</td>{% endfor %}<td>{{per_signer[signer]}}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Recent uploads</h2><table><tr><th>Time</th><th>Signer</th><th>Sign</th><th>Dur</th><th>Size</th><th>Res</th><th></th></tr>
+{% for r in recent %}<tr><td class="muted">{{r.server_ts}}</td><td>{{r.signer}}</td><td>{{r.label}}</td><td>{{'%.1f'|format(r.duration)}}s</td><td>{{(r.bytes/1024)|int}} KB</td><td>{{r.width}}×{{r.height}}</td><td><a href="{{url_for('portal.admin_video',rec_id=r.id)}}" target="_blank">view</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

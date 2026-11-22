@@ -1,0 +1,48 @@
+{
+  "webcam_clips": 488,
+  "friends": [
+    "S01",
+    "S02",
+    "S03",
+    "S05",
+    "S06"
+  ],
+  "accuracy_photos_only": 0.6912,
+  "accuracy_with_webcam": 0.7465,
+  "top3_photos_only": 0.8779,
+  "top3_with_webcam": 0.8825,
+  "per_friend": [
+    {
+      "friend": "S01",
+      "clips": 106,
+      "photos_only": 0.585,
+      "with_webcam": 0.642
+    },
+    {
+      "friend": "S02",
+      "clips": 114,
+      "photos_only": 0.763,
+      "with_webcam": 0.851
+    },
+    {
+      "friend": "S03",
+      "clips": 73,
+      "photos_only": 0.644,
+      "with_webcam": 0.699
+    },
+    {
+      "friend": "S05",
+      "clips": 120,
+      "photos_only": 0.717,
+      "with_webcam": 0.75
+    },
+    {
+      "friend": "S06",
+      "clips": 21,
+      "photos_only": 0.857,
+      "with_webcam": 0.857
+    }
+  ],
+  "model": "C:\\Users\\HP\\Downloads\\sign-language-recognition-main\\sign-language-recognition-main\\asl\\models\\alphabet\\asl_alphabet.pkl",
+  "minutes": 5.0
+}

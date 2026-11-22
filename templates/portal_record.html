@@ -1,0 +1,135 @@
+{% extends "portal_base.html" %}{% block title %}Record ASL signs{% endblock %}{% block body %}
+<h1>ASL recording — {{session_name}}</h1>
+<div class="card" id="stepId">
+ <h2>1. Who are you?</h2>
+ <p>Enter the signer ID you were given (letters/numbers only), e.g. <code>S03</code>. Use the same ID every time.</p>
+ <input id="signer" placeholder="S03" maxlength="24"> <button onclick="start()">Continue</button>
+ <p class="muted">This page needs your webcam. Your browser will ask for permission once. Videos are sent only to the project server.</p>
+</div>
+
+<div id="main" style="display:none">
+<div class="card"><h2>2. Pick a sign</h2>
+ <div class="grid" id="signs">{% for v in signs %}
+  <div class="chip" data-g="{{v.gloss}}" data-ar="{{v.arabic}}" data-en="{{v.english}}" data-ref="{{v.reference_url}}" onclick="pick(this)">
+   <b>{{v.gloss}}</b><small>{{v.arabic}} · <span class="cnt" id="cnt-{{loop.index}}">0</span>/{{target}}</small></div>{% endfor %}</div>
+</div>
+
+<div class="card" id="recCard" style="display:none">
+ <h2>3. Record: <span id="curG"></span> <span class="ar" id="curAr"></span></h2>
+ <div id="refBox" style="background:#0b1220;border:2px solid #3b82f6;border-radius:10px;padding:10px;margin:8px 0;max-width:480px">
+  <b>👀 Example – watch, then copy / شوف المثال واعمل زيه</b>
+  <video id="refVid" controls autoplay muted loop playsinline style="width:100%;margin-top:6px;border-radius:6px"></video>
+  <img id="refImg" style="width:100%;margin-top:6px;border-radius:6px;display:none" alt="example">
+  <p class="muted" style="margin:4px 0 0">If it doesn't play: <a id="refLink" href="#" target="_blank">open it here ↗</a></p>
+ </div>
+ <p>Watch the example, then copy the sign.
+ Sit about 1 m from the camera, upper body and both hands visible, plain background if possible.</p>
+ <div style="display:flex;gap:16px;flex-wrap:wrap">
+  <div style="flex:1;min-width:300px">
+   <p>Camera: <select id="camSel" onchange="switchCam(this.value)"></select> <span class="muted">(pick your laptop webcam, not DroidCam/OBS)</span></p>
+   <video id="live" autoplay muted playsinline></video>
+   <p><button id="recBtn" onclick="record()">● Record (3-2-1, then {{ '%.1f'|format(2.5) }} s)</button>
+      <span id="status" class="muted"></span></p>
+   <p class="muted">Tip: rest your hands, press Record, wait for the countdown, perform the sign once, return to rest.
+   Vary a little each time: distance, speed, angle. <b>Don't</b> make 25 identical copies.</p></div>
+  <div style="flex:1;min-width:300px"><h3>Review takes (<span id="nTakes">0</span>) <button class="sec" onclick="uploadAll()" id="upBtn" disabled>Upload all</button></h3>
+   <div id="takes"></div><div class="bar" style="margin-top:8px"><div id="upBar" style="width:0%"></div></div><p id="upMsg"></p></div>
+ </div>
+</div>
+</div>
+
+<script>
+const CODE = "{{code}}", TARGET = {{target}};
+let signer="", stream=null, rec=null, chunks=[], takes=[], cur=null, mime="";
+const $=id=>document.getElementById(id);
+
+async function start(){
+  const s=$("signer").value.trim();
+  if(!/^[A-Za-z0-9_\-]{2,24}$/.test(s)){alert("Signer ID: 2-24 letters/numbers");return;}
+  signer=s;
+  try{ await fetch("/camera/release",{method:"POST"}); }catch(e){}   // free the webcam if the recognition app holds it
+  await new Promise(r=>setTimeout(r,600));
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false}); }
+  catch(e){ alert("Camera permission is required: "+e.message+"\nIf you opened this over plain http from another computer, the browser blocks the camera; use the https link."); return; }
+  $("live").srcObject=stream;
+  await listCams();
+  mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+  if(!mime){alert("This browser cannot record video. Use Chrome, Edge, Firefox or Safari 14.5+.");return;}
+  $("stepId").style.display="none"; $("main").style.display="block";
+  refreshCounts();
+}
+async function openCam(deviceId){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}};
+  if(deviceId) v.deviceId={exact:deviceId};
+  stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
+  $("live").srcObject=stream;
+}
+async function listCams(){
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+  const sel=$("camSel"); sel.innerHTML="";
+  const curId=stream&&stream.getVideoTracks()[0].getSettings().deviceId;
+  devs.forEach((d,i)=>{ const o=document.createElement("option"); o.value=d.deviceId; o.textContent=d.label||("Camera "+(i+1)); if(d.deviceId===curId) o.selected=true; sel.appendChild(o); });
+  // prefer a real webcam over virtual ones on first load
+  const virt=/droidcam|obs|virtual|snap|manycam|iriun|epoccam/i;
+  const cur=devs.find(d=>d.deviceId===curId);
+  if(cur&&virt.test(cur.label)){ const real=devs.find(d=>!virt.test(d.label)); if(real){ await openCam(real.deviceId); sel.value=real.deviceId; } }
+  localStorage.setItem("aslportal_cam", sel.value);
+}
+async function switchCam(id){ try{ await openCam(id); localStorage.setItem("aslportal_cam", id); }catch(e){ alert("Cannot open that camera: "+e.message); } }
+async function refreshCounts(){
+  try{ const r=await fetch(`/portal/api/${CODE}/progress?signer=${encodeURIComponent(signer)}`); const d=await r.json();
+    document.querySelectorAll("#signs .chip").forEach(c=>{ c.querySelector(".cnt").textContent=d[c.dataset.g]||0;
+      c.style.borderColor=(d[c.dataset.g]||0)>=TARGET?"#34d399":""; }); }catch(e){}
+}
+function pick(el){
+  document.querySelectorAll("#signs .chip").forEach(c=>c.classList.remove("sel")); el.classList.add("sel");
+  cur=el.dataset.g; $("curG").textContent=cur; $("curAr").textContent=el.dataset.ar; $("refLink").href=el.dataset.ref;
+  const rv=$("refVid"); if(/\.mp4$/i.test(el.dataset.ref)){rv.src=el.dataset.ref; rv.style.display="block"; rv.play().catch(()=>{});} else {rv.removeAttribute("src"); rv.style.display="none";}
+  const ri=$("refImg"); if(/\.(jpg|png)$/i.test(el.dataset.ref)){ri.src=el.dataset.ref; ri.style.display="block";} else {ri.removeAttribute("src"); ri.style.display="none";}
+  $("recCard").style.display="block"; takes=[]; renderTakes(); $("upMsg").textContent="";
+  $("recCard").scrollIntoView({behavior:"smooth"});
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function record(){
+  if(!cur||!stream) return;
+  $("recBtn").disabled=true;
+  for(const n of [3,2,1]){ $("status").textContent="Get ready… "+n; await sleep(700); }
+  chunks=[]; rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
+  rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  const t0=performance.now();
+  const done=new Promise(res=>rec.onstop=res);
+  rec.start(); $("status").innerHTML="<span class='err'>● RECORDING — sign now</span>";
+  await sleep(2500); rec.stop(); await done;
+  const dur=(performance.now()-t0)/1000;
+  const blob=new Blob(chunks,{type:mime.split(";")[0]});
+  const tr=stream.getVideoTracks()[0].getSettings();
+  takes.push({blob,dur,w:tr.width||0,h:tr.height||0,ts:new Date().toISOString(),url:URL.createObjectURL(blob),state:"ready"});
+  $("status").textContent=`Saved take (${(blob.size/1024)|0} KB). Record the next one or review.`;
+  renderTakes(); $("recBtn").disabled=false;
+}
+function renderTakes(){
+  const box=$("takes"); box.innerHTML=""; $("nTakes").textContent=takes.length; $("upBtn").disabled=!takes.some(t=>t.state==="ready");
+  takes.forEach((t,i)=>{ const d=document.createElement("div"); d.style.cssText="display:flex;gap:8px;align-items:center;margin:4px 0";
+    d.innerHTML=`<video src="${t.url}" controls playsinline style="width:140px"></video><span>#${i+1} · ${t.dur.toFixed(1)}s · ${(t.blob.size/1024)|0} KB · <b class="${t.state==='uploaded'?'ok':(t.state==='failed'?'err':'')}">${t.state}</b></span>`;
+    if(t.state!=="uploaded"){ const b=document.createElement("button"); b.className="danger"; b.textContent="delete"; b.onclick=()=>{takes.splice(i,1);renderTakes();}; d.appendChild(b); }
+    box.appendChild(d); });
+}
+function uploadOne(t){
+  return new Promise(res=>{ const fd=new FormData(); fd.append("signer",signer); fd.append("label",cur);
+    fd.append("duration",t.dur.toFixed(2)); fd.append("width",t.w); fd.append("height",t.h); fd.append("client_ts",t.ts);
+    fd.append("video",t.blob,"take."+(t.blob.type.includes("mp4")?"mp4":"webm"));
+    const x=new XMLHttpRequest(); x.open("POST",`/portal/api/${CODE}/upload`);
+    x.upload.onprogress=e=>{ if(e.lengthComputable) $("upBar").style.width=Math.round(100*e.loaded/e.total)+"%"; };
+    x.onload=()=>{ try{ const r=JSON.parse(x.responseText); if(r.ok){t.state="uploaded"; t.count=r.count;} else {t.state="failed"; t.err=r.error;} }catch(e){t.state="failed";} res(); };
+    x.onerror=()=>{t.state="failed";res();}; x.send(fd); });
+}
+async function uploadAll(){
+  $("upBtn").disabled=true; let ok=0, fail=0;
+  for(const t of takes){ if(t.state!=="ready") continue; $("upMsg").textContent=`Uploading… (${ok+fail+1}/${takes.filter(x=>x.state!=="uploaded").length})`;
+    await uploadOne(t); t.state==="uploaded"?ok++:fail++; renderTakes(); }
+  $("upBar").style.width="0%";
+  $("upMsg").innerHTML=`<span class="ok">${ok} uploaded</span>${fail?` · <span class="err">${fail} failed (${takes.filter(t=>t.err).map(t=>t.err).join("; ")})</span>`:""}. Thank you!`;
+  refreshCounts();
+}
+</script>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "portal_base.html" %}{% block body %}
+<h1>Portal admin</h1><div class="card"><form method="post">
+<label>Password <input type="password" name="password" autofocus></label> <button>Sign in</button>
+{% if err %}<p class="err">{{err}}</p>{% endif %}
+<p class="muted">The password is in <code>dataset/asl_remote/admin_secret.txt</code>.</p></form></div>{% endblock %}

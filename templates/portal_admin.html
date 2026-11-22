@@ -1,0 +1,21 @@
+{% extends "portal_base.html" %}{% block body %}
+<h1>ASL recording portal — admin <a class="muted" style="font-size:.8rem" href="{{url_for('portal.admin_logout')}}">logout</a></h1>
+<div class="card"><h2>New recording session</h2>
+<form method="post" id="newsess">
+ <p><label>Session name <input name="name" placeholder="e.g. Ahmed - round 1"></label>
+    <label style="margin-left:12px">Target per sign <input name="target" type="number" value="25" min="5" max="100" style="width:80px"></label>
+    <button type="button" class="sec" onclick="document.querySelectorAll('#newsess input[type=checkbox]').forEach(c=>c.checked=true)">select all</button>
+    <button type="button" class="sec" onclick="document.querySelectorAll('#newsess input[type=checkbox]').forEach(c=>c.checked=false)">none</button></p>
+ <div class="grid">{% for v in vocab %}<label class="chip"><input type="checkbox" name="signs" value="{{v.gloss}}"> <b>{{v.gloss}}</b><small>{{v.arabic}} · {{v.scenario}}</small></label>{% endfor %}</div>
+ <p><button>Create session &amp; link</button></p></form></div>
+<div class="card"><h2>Sessions</h2>
+{% if not sessions %}<p class="muted">No sessions yet.</p>{% endif %}
+<table><tr><th>Name</th><th>Created</th><th>Signs</th><th>Signers</th><th>Clips</th><th>Link to share</th><th></th></tr>
+{% for x in sessions %}<tr>
+ <td><a href="{{url_for('portal.admin_session',code=x.s.code)}}">{{x.s.name}}</a>{% if not x.s.active %} <span class="warn">(closed)</span>{% endif %}</td>
+ <td class="muted">{{x.s.created}}</td><td>{{x.signs|length}}</td><td>{{x.signers}}</td><td>{{x.total}}</td>
+ <td><code>{{base}}{{url_for('portal.record',code=x.s.code)}}</code></td>
+ <td><form method="post" action="{{url_for('portal.admin_toggle',code=x.s.code)}}"><button class="sec">{{'close' if x.s.active else 'reopen'}}</button></form></td>
+</tr>{% endfor %}</table>
+<p class="muted">Share the link only with your recording volunteers. The code in the link is the access code. Close a session when done.</p></div>
+{% endblock %}

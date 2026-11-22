@@ -1,0 +1,50 @@
+{
+ "stop": {
+  "wlasl_video_id": "54923"
+ },
+ "enough": {
+  "wlasl_video_id": "65637"
+ },
+ "ok": {
+  "wlasl_video_id": "39592"
+ },
+ "hello": {
+  "wlasl_video_id": "27177"
+ },
+ "no": {
+  "wlasl_video_id": "38534"
+ },
+ "help": {
+  "wlasl_video_id": "27214"
+ },
+ "worry": {
+  "wlasl_video_id": "63879"
+ },
+ "medicine": {
+  "wlasl_video_id": "35458"
+ },
+ "sorry": {
+  "wlasl_video_id": "53371"
+ },
+ "hospital": {
+  "wlasl_video_id": "28041"
+ },
+ "where": {
+  "wlasl_video_id": "63087"
+ },
+ "need": {
+  "wlasl_video_id": "37886"
+ },
+ "hungry": {
+  "wlasl_video_id": "28381"
+ },
+ "pain": {
+  "wlasl_video_id": "28445"
+ },
+ "i": {
+  "wlasl_video_id": "28791"
+ },
+ "me": {
+  "wlasl_video_id": "35548"
+ }
+}

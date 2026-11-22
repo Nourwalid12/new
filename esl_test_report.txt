@@ -1,0 +1,64 @@
+Source folder : C:\Users\HP\Downloads\Egyptian Sign Language\Egyptian Sign Language\dataset - rebirth
+Output CSV    : esl_test.csv
+frame-step=1 stride=3 max-windows=8 min-motion=0.02 mirror=yes
+
+class                videos  w/hand  windows
+3amel eh                  2       2        5
+3ieb                      2       2        0
+3rabia                    2       2       32
+3waz                      2       2        0
+akhoia                    2       2        0
+alam                      2       2       16
+bhab                      2       2        0
+bkrh                      2       2        5
+bsor3a                    2       2        0
+delwaty                   2       1        0
+docktor                   2       2       32
+efrdha                    2       2        0
+ehtrem nfsk               2       2        2
+elnhrda                   2       2        0
+ermy wra dhrk             2       2       21
+fatan                     2       2       32
+fe sark                   2       2        0
+flos                      2       2        3
+fokk many                 2       2        9
+gomma                     2       2        0
+harmy                     2       2        0
+hba hba                   2       2        1
+helw awy                  2       2        0
+hta hta                   2       2        0
+kdab                      2       2        0
+khaif                     2       2        0
+khaly balk                2       2        0
+khatbty                   2       2        8
+kolya                     2       2        0
+ktab                      2       2       21
+mafish                    2       2        0
+makar                     2       2       24
+manzel                    2       2       32
+mash mashy                2       1        0
+mashy                     2       1        0
+meraty                    2       2        3
+mohands                   2       2        4
+moshwash                  2       2       13
+msh 3waz                  2       2        8
+oda                       2       2        0
+sabhl elkheer             2       2        0
+sabhlala                  2       2        0
+sadak                     2       2        4
+sahby                     2       2        0
+sbak                      2       2        0
+shar3                     2       2        0
+shbak                     2       2       13
+t3ban                     2       2        0
+tmam                      2       2        0
+whashny                   2       2       29
+whda whda                 2       2       32
+y7takr                    2       2        0
+yabky                     2       2        0
+yadhk                     2       0        0
+yallhwy                   2       1        0
+yshtm                     2       2        4
+
+Rows written: 353
+Classes with NO windows (check them): 3ieb, 3waz, akhoia, bhab, bsor3a, delwaty, efrdha, elnhrda, fe sark, gomma, harmy, helw awy, hta hta, kdab, khaif, khaly balk, kolya, mafish, mash mashy, mashy, oda, sabhl elkheer, sabhlala, sahby, sbak, shar3, t3ban, tmam, y7takr, yabky, yadhk, yallhwy
