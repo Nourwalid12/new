@@ -1,0 +1,59 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Large dataset files (optional - remove these lines if you want to upload data)
+hand_dataset_backup.csv
+
+# Zip files
+*.zip
+
+# Test images
+camera_test.jpg
+test_CAP_DSHOW.jpg
+
+# VS Code
+.vscode/
+
+# recording portal secrets and raw uploads
+dataset/asl_remote/.flask_secret
+dataset/asl_remote/admin_secret.txt
+dataset/asl_remote/videos/
+cloudflared.exe
+
+# ── added 22 Nov 2026: keep GitHub small and PRIVATE data out ──────────────────
+# friends' recordings and personal data (faces, names, IP addresses) - never upload
+dataset/asl_remote/portal.db*
+dataset/asl_remote/signers.csv
+dataset/asl_remote/*.csv
+recordings_*.csv
+asl/label_check/
+asl/round2/*.html
+asl/round2/*_whatsapp.txt
+# big generated data (can be rebuilt with the pipeline steps)
+asl/combined/videos/
+asl/combined/landmarks/
+asl/combined/reports/
+asl/alphabet/*.npz
+asl/alphabet/_mini_test.zip
+asl/ziexMvCo
+asl/_transfer/
+_debug_frames/
+# old model backups (keep only the current models)
+asl/models/**/*_2026*.pkl
+asl/models/**/*_2026*.pt
+asl/models/asl_combined_model*.pkl
+# logs, backups, local tools
+tunnel.log
+*.bak
+*.bak_*
+*.round1.bak
+*.log
+
+# zip of a Python virtual environment (not project code) and the friends-names assignment list
+ziHH0Q21
+asl/round2/round2_assignment.csv

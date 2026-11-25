@@ -17,13 +17,55 @@ sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
 import config as C
 from asl_features import clip_features
 
-MODEL = os.environ.get("ASL_MODEL") or os.path.join(C.MODELS, "rf", "asl_round2_rf_holdout.pkl")
-B = joblib.load(MODEL)
-LABELS, CLF = B["labels"], B["classifier"]
+from asl_features import PER_HAND
+# Default = the best model: the Transformer (78% on a person it never saw).
+# Old Random Forest (62%):  set ASL_MODEL=asl\models\rf\asl_round2_rf_holdout.pkl
+TR_PATH = os.path.join(C.MODELS, "transformer", "asl_transformer_holdout.pt")
+MODEL = os.environ.get("ASL_MODEL") or (TR_PATH if os.path.exists(TR_PATH) else os.path.join(C.MODELS, "rf", "asl_round2_rf_holdout.pkl"))
+IS_TR = MODEL.endswith(".pt")
+if IS_TR:
+    import torch, torch.nn as nn
+    torch.set_num_threads(1)
+    class LandmarkTransformer(nn.Module):           # same as asl/pipeline/step7_train_transformer.py
+        def __init__(self, n_in, n_cls, steps, d=96, heads=4, layers=3, ff=192, drop=0.2):
+            super().__init__()
+            self.emb = nn.Sequential(nn.Linear(n_in, d), nn.GELU(), nn.Dropout(drop), nn.Linear(d, d))
+            self.cls = nn.Parameter(torch.zeros(1, 1, d))
+            self.pos = nn.Parameter(torch.randn(1, steps + 1, d) * 0.02)
+            enc = nn.TransformerEncoderLayer(d, heads, ff, drop, activation="gelu", batch_first=True, norm_first=True)
+            self.enc = nn.TransformerEncoder(enc, layers)
+            self.norm = nn.LayerNorm(d)
+            self.head = nn.Sequential(nn.Dropout(drop), nn.Linear(d, n_cls))
+        def forward(self, x):
+            h = self.emb(x)
+            h = torch.cat([self.cls.expand(len(h), -1, -1), h], 1) + self.pos[:, :h.shape[1] + 1]
+            return self.head(self.norm(self.enc(h)[:, 0]))
+    CK = torch.load(MODEL, map_location="cpu", weights_only=False)
+    LABELS, TSTEPS = list(CK["labels"]), CK["time_steps"]
+    NET = LandmarkTransformer(CK["n_in"], len(LABELS), TSTEPS, **CK["arch"]); NET.load_state_dict(CK["state_dict"]); NET.eval()
+    MU, SD = CK["mean"], CK["std"]
+    def predict_proba(L, P):
+        v = clip_features(L, P, TSTEPS)
+        if v is None: return None
+        a = v[:TSTEPS * 2 * PER_HAND].reshape(TSTEPS, 2 * PER_HAND); b = v[TSTEPS * 2 * PER_HAND:].reshape(TSTEPS, 4)
+        x = (np.concatenate([a, b], 1) - MU) / SD
+        with torch.no_grad():
+            return torch.softmax(NET(torch.tensor(x[None], dtype=torch.float32)), 1)[0].numpy()
+else:
+    B = joblib.load(MODEL)
+    LABELS, CLF = B["labels"], B["classifier"]
+    def predict_proba(L, P):
+        v = clip_features(L, P, B["t_steps"])
+        if v is None: return None
+        p = CLF.predict_proba(v[None])[0]; out = np.zeros(len(LABELS))
+        out[CLF.classes_] = p; return out
 VOC = {r["gloss"]: r for r in csv.DictReader(open(C.VOCAB_CSV, encoding="utf-8-sig"))}
 AR = lambda g: VOC.get(g, {}).get("arabic", "")
 hands = mp.solutions.hands.Hands(static_image_mode=False, max_num_hands=2, model_complexity=C.MP_MODEL_COMPLEXITY,
                                  min_detection_confidence=C.MP_MIN_DETECTION, min_tracking_confidence=0.5)
+# only the words recorded by our friends (round 2 + 3); other WLASL-only words are hidden
+SHOW = [g for g in C.ROUND2_SIGNS if g in LABELS and g not in getattr(C, "REMOVED_SIGNS", set())]
+KEEP = np.array([1.0 if g in SHOW else 0.0 for g in LABELS])
 app = Flask(__name__)
 
 def landmarks(path):
@@ -54,18 +96,18 @@ def predict():
         os.remove(path)
     if L is None: return jsonify(error="could not read the video")
     seen = float(P.max(1).mean())
-    v = clip_features(L, P, B["t_steps"])
-    if v is None or P.max(1).sum() < C.MIN_HAND_FRAMES:
+    p = predict_proba(L, P)
+    if p is None or P.max(1).sum() < C.MIN_HAND_FRAMES:
         return jsonify(error="no hands seen - show both hands to the camera", hand_rate=seen)
-    p = CLF.predict_proba(v[None])[0]; top = np.argsort(-p)[:3]
-    return jsonify(top=[dict(sign=LABELS[CLF.classes_[j]], arabic=AR(LABELS[CLF.classes_[j]]), p=round(float(p[j]), 3)) for j in top],
+    p = p * KEEP; p = p / max(p.sum(), 1e-9)          # answer only with the words our friends recorded
+    top = np.argsort(-p)[:3]
+    return jsonify(top=[dict(sign=LABELS[j], arabic=AR(LABELS[j]), p=round(float(p[j]), 3)) for j in top],
                    hand_rate=round(seen, 2), frames=len(P))
 
 @app.get("/")
 def page():
-    opts = "".join(f'<option value="{g}">{g} – {AR(g)}</option>' for g in C.ROUND2_SIGNS) + \
-           '<option disabled>──────</option>' + "".join(f'<option value="{g}">{g} – {AR(g)}</option>' for g in LABELS if g not in C.ROUND2_SIGNS)
-    return PAGE.replace("{{OPTS}}", opts).replace("{{MODEL}}", os.path.basename(MODEL)).replace("{{N}}", str(len(LABELS)))
+    opts = "".join(f'<option value="{g}">{g} – {AR(g)}</option>' for g in SHOW)
+    return PAGE.replace("{{OPTS}}", opts).replace("{{MODEL}}", os.path.basename(MODEL)).replace("{{N}}", str(len(SHOW)))
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ASL test</title>
 <style>body{font-family:Segoe UI,Tahoma,sans-serif;background:#111827;color:#e5e7eb;margin:0;padding:16px}
