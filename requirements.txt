@@ -1,0 +1,11 @@
+# Exact versions from the training laptop (25 Nov 2026). Python 3.10-3.12.
+# The models were saved with these versions - other versions can give wrong answers.
+scikit-learn==1.6.1
+mediapipe==0.10.14
+numpy==2.2.4
+opencv-python==4.12.0.88
+flask==3.1.3
+pyttsx3==2.99
+joblib
+# PyTorch (CPU only, smaller download). Install it with:
+#   pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
