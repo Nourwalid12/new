@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASL server test</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#e2e8f0; --dim:#94a3b8; --acc:#3b82f6; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:12px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  .seg button { background:var(--card); color:var(--txt); border:1px solid var(--line); padding:8px 16px; font-size:15px; cursor:pointer; }
+  .seg button:first-child { border-radius:8px 0 0 8px; } .seg button:last-child { border-radius:0 8px 8px 0; }
+  .seg button.on { background:var(--acc); border-color:var(--acc); }
+  select, .btn { background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:14px; }
+  .btn { cursor:pointer; } .btn.main { background:var(--acc); border-color:var(--acc); }
+  .small { color:var(--dim); font-size:13px; }
+  main { display:flex; gap:18px; padding:16px; flex-wrap:wrap; }
+  .card { background:var(--card); border-radius:12px; padding:14px; }
+  #view { position:relative; width:640px; max-width:100%; }
+  canvas { width:100%; border-radius:10px; background:#000; display:block; }
+  #status { position:absolute; left:12px; top:12px; padding:6px 12px; border-radius:20px; font-weight:600; background:#000a; }
+  .panel { flex:1; min-width:340px; display:flex; flex-direction:column; gap:12px; }
+  .big { font-size:34px; font-weight:700; } .ar { font-size:34px; font-weight:700; direction:rtl; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; min-height:40px; }
+  .chip { background:#0f172a; border:1px solid var(--line); border-radius:20px; padding:6px 12px; cursor:pointer; }
+  .bar { height:10px; background:#0f172a; border-radius:6px; overflow:hidden; } .bar div { height:100%; background:var(--ok); width:0; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } td, th { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  .hide { display:none !important; }
+  .chip.on { background:var(--acc); border-color:var(--acc); }
+  #refVid { width:100%; max-height:260px; border-radius:10px; background:#000; }
+  .lgrid { display:grid; grid-template-columns:repeat(13, 1fr); gap:4px; margin-top:8px; }
+  .lgrid button { background:#0f172a; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 0; font-size:15px; cursor:pointer; }
+  .lgrid button.on { background:var(--acc); border-color:var(--acc); }
+  #refImg { width:100%; max-height:260px; object-fit:contain; border-radius:10px; background:#fff; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ASL → Arabic · server test</h1>
+  <div class="seg"><button id="mWords" class="on">Words</button><button id="mLetters">Letters</button></div>
+  <label class="small">Camera <select id="cam"></select></label>
+  <label class="small">Hand finder <select id="finder">
+    <option value="server">Server – same as training (recommended)</option>
+    <option value="browser">Browser</option></select></label>
+  <label class="small hide" id="swapBox"><input type="checkbox" id="swap"> swap left/right hands</label>
+  <span class="small" id="fps"></span>
+</header>
+<main>
+  <div class="card" id="view">
+    <canvas id="cv" width="640" height="480"></canvas>
+    <div id="status">Loading MediaPipe…</div>
+  </div>
+
+  <!-- WORDS -->
+  <div class="panel" id="wordsPanel">
+    <div class="card">
+      <b>How to sign it</b> <span class="small">tap a word to watch an example</span>
+      <div class="chips" id="wordChips" style="margin-top:8px"></div>
+      <div id="refBox" class="hide" style="margin-top:8px">
+        <video id="refVid" autoplay loop muted playsinline controls></video>
+        <div id="refName" class="small" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="small">How: hands down (out of the picture) → raise your hands and do ONE sign → hands down. The answer comes after ~2.5 s or when your hands go down.</div>
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" id="startNow">▶ Start sign now</button>
+        <button class="btn" id="endNow">■ Answer now</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="wEn" class="big">–</div>
+      <div id="wAr" class="ar"></div>
+      <div id="wInfo" class="small"></div>
+    </div>
+    <div class="card">
+      <b>Sentence</b> <span class="small">(sure words are added; tap a word to remove it)</span>
+      <div class="chips" id="sentence" style="margin-top:8px"></div>
+      <div id="sentAr" class="ar" style="font-size:24px"></div>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
+        <button class="btn main" id="sayAr">🔊 Speak Arabic</button>
+        <button class="btn" id="sayEn">🔊 Speak English</button>
+        <button class="btn" id="clearSent">Clear</button>
+      </div>
+      <div id="voiceNote" class="small"></div>
+    </div>
+    <div class="card">
+      <b>Accuracy test</b> <span class="small">choose the word you will sign, then sign it</span>
+      <div style="margin:8px 0"><select id="expect"><option value="">(not testing)</option></select>
+        <button class="btn" id="resetScore">reset</button></div>
+      <div id="total" class="big" style="font-size:22px">–</div>
+      <table id="score"></table>
+    </div>
+  </div>
+
+  <!-- LETTERS -->
+  <div class="panel hide" id="lettersPanel">
+    <div class="card">
+      <div class="small">Hold each letter still ~0.5 s. Same letter twice: move the hand a little, then hold again. J / Z: draw them in the air. Lower your hand → word finished.</div>
+    </div>
+    <div class="card">
+      <div><span id="lCur" class="big">–</span> <span id="lConf" class="small"></span> <span id="lSecond" class="small"></span></div>
+      <div class="bar" style="margin-top:8px"><div id="lHold"></div></div>
+      <div style="margin-top:12px" class="small">spelling</div>
+      <div id="lWord" class="big">_</div>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button class="btn main" id="lFinish">✔ Finish word</button>
+        <button class="btn" id="lBack">⌫ Delete letter</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>How to sign it</b> <span class="small">tap a letter to see it</span>
+      <div class="lgrid" id="letterGrid"></div>
+      <div id="letterBox" class="hide">
+        <img id="refImg" alt="example of the letter">
+        <div id="letterHow" class="small" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <b>Spelled words</b>
+      <table id="lDone"></table>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+const VISION = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const SEND_EVERY_MS = 50;                       // ~20 frames per second to the server
+const SESSION = "page-" + Math.random().toString(36).slice(2, 8);
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const video = document.createElement("video"); video.muted = true; video.playsInline = true;
+let mode = "words", landmarker = null, stream = null, busy = false, lastSend = 0, lastWordId = 0, lastLetterId = 0;
+let sentence = [], score = {}, sent = 0, fpsT = performance.now(), lastHands = [];
+
+async function post(path, data) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ session: SESSION, t: performance.now() / 1000, ...data }) });
+  return r.json();
+}
+
+// ── camera ──────────────────────────────────────────────────────────────────
+async function startCam(id) {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 640, height: 480 } : { width: 640, height: 480 }, audio: false });
+  video.srcObject = stream; await video.play();
+}
+async function setupCams() {
+  await startCam();
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+  $("cam").innerHTML = cams.map((c) => `<option value="${c.deviceId}">${c.label || "camera"}</option>`).join("");
+  const real = cams.find((c) => !/droidcam|obs|virtual/i.test(c.label));
+  if (real) { $("cam").value = real.deviceId; await startCam(real.deviceId); }
+  $("cam").onchange = (e) => startCam(e.target.value);
+}
+
+// ── MediaPipe in the browser (same library as the SignBridge app) ───────────
+async function setupMediaPipe() {
+  const vision = await import(`${VISION}/vision_bundle.mjs`);
+  const files = await vision.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: "VIDEO", numHands: 2,
+    minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3 });   // more sensitive: finds the 2nd hand more often
+  try { landmarker = await vision.HandLandmarker.createFromOptions(files, opts("GPU")); }
+  catch { landmarker = await vision.HandLandmarker.createFromOptions(files, opts("CPU")); }
+}
+
+function drawHands(hands) {
+  for (const h of hands) {
+    ctx.fillStyle = h.label === "Right" ? "#22c55e" : "#3b82f6";
+    for (const [x, y] of h.points) { ctx.beginPath(); ctx.arc(x * cv.width, y * cv.height, 4, 0, 7); ctx.fill(); }
+  }
+}
+
+async function loop() {
+  requestAnimationFrame(loop);
+  if (video.readyState < 2) return;
+  // keep the real camera shape (a wide picture squeezed into 640x480 would stretch the hand)
+  if (video.videoWidth && (cv.width !== video.videoWidth || cv.height !== video.videoHeight)) {
+    cv.width = video.videoWidth; cv.height = video.videoHeight;
+  }
+  // mirror the frame BEFORE MediaPipe, exactly like the training videos (selfie view)
+  ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, cv.width, cv.height); ctx.restore();
+  const now = performance.now();
+  const sendNow = !busy && now - lastSend >= SEND_EVERY_MS;
+  // take the picture BEFORE the dots are drawn on it (the server must see the clean camera picture)
+  const blobPromise = sendNow && $("finder").value === "server" ? new Promise((r) => cv.toBlob(r, "image/jpeg", 0.8)) : null;
+  drawHands(lastHands);
+  if (!sendNow) return;
+  lastSend = now; busy = true;
+  try {
+    if (blobPromise) {                               // the server finds the hands (same MediaPipe as the training)
+      const blob = await blobPromise;
+      const fd = new FormData();
+      fd.append("image", blob, "frame.jpg"); fd.append("session", SESSION); fd.append("mode", mode);
+      fd.append("t", String(now / 1000)); fd.append("expect", $("expect").value);
+      const out = await (await fetch("/api/frame_image", { method: "POST", body: fd })).json();
+      if (out.error) { $("status").textContent = out.error; return; }
+      lastHands = out.hands || [];
+      mode === "words" ? showWords(out) : showLetters(out);
+      if (out.light != null && out.light < 50) $("fps").textContent += "  · very dark – add light";
+      sent++;
+      if (now - fpsT > 1000) { $("fps").textContent = `${sent} frames/s to the server`; sent = 0; fpsT = now; }
+      return;
+    }
+    if (!landmarker) { $("status").textContent = "Loading browser MediaPipe…"; return; }
+    ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, cv.width, cv.height); ctx.restore();
+    const res = landmarker.detectForVideo(cv, now);
+    const hd = res.handedness || res.handednesses || [];
+    const hands = (res.landmarks || []).map((pts, i) => ({
+      label: (hd[i] && hd[i][0] && (hd[i][0].categoryName || hd[i][0].displayName)) || "Right",
+      points: pts.map((p) => [p.x, p.y, p.z]),
+    }));
+    lastHands = hands;
+    const out = await post("/api/frame", { mode, hands, mirrored: true, swap: $("swap").checked, expect: $("expect").value });
+    if (out.error) { $("status").textContent = out.error; return; }
+    mode === "words" ? showWords(out) : showLetters(out);
+    sent++;
+    if (now - fpsT > 1000) { $("fps").textContent = `${sent} frames/s to the server`; sent = 0; fpsT = now; }
+  } catch (e) { $("status").textContent = "Error: " + e.message; }
+  finally { busy = false; }
+}
+
+// ── words ───────────────────────────────────────────────────────────────────
+const STATUS = { waiting: ["Ready – raise your hands and sign", "#22c55e"],
+                 signing: ["Signing…", "#f59e0b"], hands_down_please: ["Lower your hands", "#ef4444"] };
+function showWords(o) {
+  const [txt, col] = STATUS[o.state] || [o.state, "#fff"];
+  $("status").textContent = o.state === "signing" && o.seconds_left != null ? `${txt} ${o.seconds_left}s` : txt;
+  $("status").style.color = col;
+  if (o.result && o.result_id !== lastWordId) { lastWordId = o.result_id; newWord(o.result); }
+}
+function newWord(r) {
+  $("wEn").innerHTML = r.sure ? `<span class="ok">${r.english}</span>` : `<span class="warn">Not sure – please repeat</span>`;
+  $("wAr").textContent = r.sure ? r.arabic : "";
+  $("wInfo").textContent = `${r.sure ? "" : "best guess: " + r.english + " · "}${Math.round(r.confidence * 100)}%  ·  top 3: ` +
+    r.top3.map((x) => `${x.english} ${Math.round(x.confidence * 100)}%`).join(" | ") + `  ·  ${r.seconds}s, ${r.ended}` +
+    (r.model_top3 ? `  ·  model (all words): ${r.model_top3.join(", ")}` : "");
+  if (r.sure) { sentence.push(r); renderSentence(); }
+  const want = $("expect").value;
+  if (want) {
+    score[want] = score[want] || [0, 0, 0, 0];
+    score[want][0] += r.sign === want && r.sure; score[want][1] += 1;
+    score[want][2] += r.top3.some((x) => x.sign === want); score[want][3] += !r.sure;
+    renderScore();
+  }
+}
+function renderSentence() {
+  $("sentence").innerHTML = sentence.map((w, i) => `<span class="chip" data-i="${i}">${w.english}</span>`).join("");
+  $("sentAr").textContent = sentence.map((w) => w.arabic).join(" ");
+  document.querySelectorAll("#sentence .chip").forEach((c) => c.onclick = () => { sentence.splice(+c.dataset.i, 1); renderSentence(); });
+}
+function renderScore() {
+  let c = 0, n = 0, t3 = 0, ns = 0;
+  $("score").innerHTML = "<tr><th>word</th><th>right</th><th>tries</th><th>%</th><th>not sure</th></tr>" +
+    Object.entries(score).map(([k, [a, b, d, u]]) => { c += a; n += b; t3 += d; ns += u;
+      return `<tr><td>${k}</td><td>${a}</td><td>${b}</td><td>${Math.round(100 * a / b)}%</td><td>${u}</td></tr>`; }).join("");
+  $("total").textContent = n ? `${c}/${n} right = ${Math.round(100 * c / n)}%  (top-3 ${Math.round(100 * t3 / n)}%, not sure ${ns})` : "–";
+}
+
+// ── letters ─────────────────────────────────────────────────────────────────
+function showLetters(o) {
+  $("status").textContent = o.hand_count ? "Hold the letter still" : "Show one hand"; $("status").style.color = o.hand_count ? "#22c55e" : "#94a3b8";
+  $("lCur").textContent = o.letter || "–";
+  $("lConf").textContent = o.letter ? `${Math.round(o.confidence * 100)}%` : "";
+  $("lSecond").textContent = o.second ? `(2nd: ${o.second})` : "";
+  $("lHold").style.width = `${Math.round((o.hold || 0) * 100)}%`;
+  $("lWord").textContent = (o.word || "") + "_";
+  if (o.finished && o.finished_id !== lastLetterId) { lastLetterId = o.finished_id; addSpelled(o.finished); }
+}
+function addSpelled(f) {
+  $("lDone").insertAdjacentHTML("afterbegin", `<tr><td>${f.spelled}</td><td>→ ${f.english}</td><td class="ar" style="font-size:22px">${f.arabic}</td><td class="small">${f.how}</td></tr>`);
+  speak(f.arabic, "ar") || speak(f.english, "en");
+}
+
+// ── speech (browser voices; Arabic needs an Arabic voice in Windows) ────────
+function voice(lang) { return speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)); }
+function speak(text, lang) {
+  if (!text || !("speechSynthesis" in window)) return false;
+  const v = voice(lang); if (!v && lang === "ar") { $("voiceNote").textContent = "No Arabic voice on this computer: Windows Settings › Time & language › Speech › Add voices › Arabic."; return false; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang === "ar" ? "ar-EG" : "en-US"; if (v) u.voice = v; speechSynthesis.speak(u); return true;
+}
+
+// ── buttons ─────────────────────────────────────────────────────────────────
+function setMode(m) {
+  mode = m; $("mWords").classList.toggle("on", m === "words"); $("mLetters").classList.toggle("on", m === "letters");
+  $("wordsPanel").classList.toggle("hide", m !== "words"); $("lettersPanel").classList.toggle("hide", m !== "letters");
+  post("/api/reset", {});
+}
+$("mWords").onclick = () => setMode("words"); $("mLetters").onclick = () => setMode("letters");
+$("startNow").onclick = () => post("/api/words/start", {});
+$("endNow").onclick = async () => { const o = await post("/api/words/end", {}); showWords(o); };
+$("clearSent").onclick = () => { sentence = []; renderSentence(); };
+$("sayAr").onclick = () => speak(sentence.map((w) => w.arabic).join(" "), "ar");
+$("sayEn").onclick = () => speak(sentence.map((w) => w.english).join(" "), "en");
+$("resetScore").onclick = () => { score = {}; renderScore(); };
+$("lFinish").onclick = async () => { const o = await post("/api/letters/finish", {}); if (o.finished && o.finished_id !== lastLetterId) { lastLetterId = o.finished_id; addSpelled(o.finished); } };
+$("lBack").onclick = async () => { const o = await post("/api/letters/backspace", {}); $("lWord").textContent = (o.word || "") + "_"; };
+
+// ── how-to examples (videos for words, pictures for letters) ──────────────
+function setupGuide(info) {
+  const vids = Object.fromEntries((info.word_videos || []).map((w) => [w.sign, w]));
+  const showWord = (sign) => {
+    const w = vids[sign]; if (!w) return;
+    $("refBox").classList.remove("hide"); $("refVid").src = w.video;
+    $("refName").textContent = `${w.english} – ${w.arabic}  (watch it, then sign it the same way)`;
+    document.querySelectorAll("#wordChips .chip").forEach((c) => c.classList.toggle("on", c.dataset.s === sign));
+  };
+  $("wordChips").innerHTML = (info.word_videos || []).map((w) => `<span class="chip" data-s="${w.sign}">${w.english}</span>`).join("");
+  document.querySelectorAll("#wordChips .chip").forEach((c) => c.onclick = () => showWord(c.dataset.s));
+  $("expect").addEventListener("change", (e) => showWord(e.target.value));
+  const pics = info.letter_pictures || [];
+  $("letterGrid").innerHTML = pics.map((l) => `<button data-l="${l.letter}">${l.letter}</button>`).join("");
+  document.querySelectorAll("#letterGrid button").forEach((b) => b.onclick = () => {
+    const l = pics.find((x) => x.letter === b.dataset.l);
+    $("letterBox").classList.remove("hide"); $("refImg").src = l.image; $("letterHow").textContent = `${l.letter}: ${l.how}`;
+    document.querySelectorAll("#letterGrid button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+}
+
+// ── start ───────────────────────────────────────────────────────────────────
+(async () => {
+  try {
+    const info = await (await fetch("/api/info")).json();
+    $("expect").innerHTML += info.words.map((w) => `<option value="${w.sign}">${w.english} – ${w.arabic}</option>`).join("");
+    setupGuide(info);
+    await setupCams();
+    $("finder").onchange = async () => {
+      $("swapBox").classList.toggle("hide", $("finder").value !== "browser");
+      post("/api/reset", {});
+      if ($("finder").value === "browser" && !landmarker) await setupMediaPipe();
+    };
+    $("status").textContent = "Ready – raise your hands and sign";
+    loop();
+  } catch (e) { $("status").textContent = "Could not start: " + e.message; }
+})();
+</script>
+</body>
+</html>

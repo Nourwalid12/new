@@ -94,3 +94,7 @@ template/
 templates/index.html
 templates/style.css
 CLAUDE.md
+
+# scratch files used to test the ASL server
+asl/server/_test_bundle/
+asl/server/_debug/
