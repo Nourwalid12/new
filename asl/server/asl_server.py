@@ -3,6 +3,8 @@ asl_server.py - ASL words + letters as a small web service, for the SignBridge a
 
     python asl\\server\\asl_server.py           -> only this laptop       http://127.0.0.1:5002
     python asl\\server\\asl_server.py --lan     -> phones on the same Wi-Fi can reach it too
+    python asl\\server\\asl_server.py --stream "http://<pi-ip>:8000/stream.mjpg?token=<token>"
+                                                 -> use the Raspberry Pi camera on the main test page
 
 Open http://127.0.0.1:5002 for the built-in test page (camera -> MediaPipe in the browser -> points -> server).
 
@@ -15,10 +17,10 @@ API (JSON):
   POST /api/letters/finish {session}   finish the spelled word now
   POST /api/letters/backspace {session}
   POST /api/reset   {session}
-Only hand points are sent - no pictures or video leave the browser. Nothing is saved.
+MediaPipe can run in the browser or on this local server. Frames and points are not sent to third-party services or saved.
 """
 import argparse, os, sys, time
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory, url_for
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,6 +28,7 @@ import asl_engine as E   # noqa: E402
 
 app = Flask(__name__)
 ENGINE = None
+STREAM = None      # PiStream, only when started with --stream
 
 
 @app.after_request
@@ -69,7 +72,7 @@ def guide():
 
 @app.get("/api/info")
 def info():
-    return jsonify({**ENGINE.info(), **guide()})
+    return jsonify({**ENGINE.info(), **guide(), "pi_camera": STREAM is not None})
 
 
 @app.get("/ref/<path:name>")
@@ -146,6 +149,39 @@ def reset():
     return jsonify(ok=True)
 
 
+# ── Raspberry Pi camera (--stream) ──────────────────────────────────────────────────────────
+@app.get("/pi")
+def pi_page():
+    if STREAM is None:
+        return 'Start the server with --stream "http://<pi-ip>:8000/stream.mjpg?token=<token>" to use the Raspberry Pi camera.', 404
+    return redirect(url_for("page"))
+
+
+@app.get("/pi/video.mjpg")
+def pi_video():
+    """Proxy the Pi's raw frames to the existing MediaPipe test page."""
+    if STREAM is None:
+        return "not started with --stream", 404
+
+    def generate():
+        last_seq = -1
+        while True:
+            seq, jpeg = STREAM.frame()
+            if jpeg is not None and seq != last_seq:
+                last_seq = seq
+                yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpeg)).encode() + b"\r\n\r\n" + jpeg + b"\r\n"
+            time.sleep(0.05)
+
+    return Response(generate(), mimetype="multipart/x-mixed-replace; boundary=frame")
+
+
+@app.get("/api/stream_status")
+def stream_status():
+    if STREAM is None:
+        return jsonify(error="not started with --stream"), 404
+    return jsonify(STREAM.status())
+
+
 @app.get("/")
 def page():
     return send_from_directory(HERE, "asl_test_page.html")
@@ -157,6 +193,7 @@ if __name__ == "__main__":
     ap.add_argument("--lan", action="store_true", help="let phones on the same Wi-Fi connect (not the internet)")
     ap.add_argument("--save-debug", action="store_true", help="save the hand points of each word sign in asl/server/_debug (for checking problems)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the test page automatically")
+    ap.add_argument("--stream", metavar="URL", help='use the Raspberry Pi camera, e.g. "http://192.168.1.21:8000/stream.mjpg?token=..."')
     a = ap.parse_args()
     print("Loading the ASL models ...")
     ENGINE = E.Engine(debug_dir=os.path.join(HERE, "_debug") if a.save_debug else None)
@@ -165,6 +202,11 @@ if __name__ == "__main__":
     i = ENGINE.info()
     print(f"words  : {i['word_model']} ({len(i['words'])} words)")
     print(f"letters: {i['letter_model']} ({len(i['letters'])} letters)")
+    if a.stream:
+        from pi_stream import PiStream
+        STREAM = PiStream(a.stream)
+        STREAM.start()
+        print("Raspberry Pi camera enabled in the MediaPipe test page")
     print(f"Open http://127.0.0.1:{a.port}   (close this window to stop)")
     if not a.no_browser:                     # open the page only now, when the models are loaded
         import threading, webbrowser

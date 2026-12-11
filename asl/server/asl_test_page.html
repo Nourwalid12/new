@@ -134,7 +134,8 @@ const SESSION = "page-" + Math.random().toString(36).slice(2, 8);
 const $ = (id) => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
 const video = document.createElement("video"); video.muted = true; video.playsInline = true;
-let mode = "words", landmarker = null, stream = null, busy = false, lastSend = 0, lastWordId = 0, lastLetterId = 0;
+const piImage = new Image();
+let mode = "words", landmarker = null, stream = null, usingPi = false, busy = false, lastSend = 0, lastWordId = 0, lastLetterId = 0;
 let sentence = [], score = {}, sent = 0, fpsT = performance.now(), lastHands = [];
 
 async function post(path, data) {
@@ -145,17 +146,53 @@ async function post(path, data) {
 
 // ── camera ──────────────────────────────────────────────────────────────────
 async function startCam(id) {
-  if (stream) stream.getTracks().forEach((t) => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: 640, height: 480 } : { width: 640, height: 480 }, audio: false });
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  usingPi = id === "pi";
+  if (usingPi) {
+    video.pause(); video.srcObject = null;
+    piImage.src = `/pi/video.mjpg?t=${Date.now()}`;
+    return;
+  }
+  piImage.removeAttribute("src");
+  stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
   video.srcObject = stream; await video.play();
 }
-async function setupCams() {
-  await startCam();
-  const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
-  $("cam").innerHTML = cams.map((c) => `<option value="${c.deviceId}">${c.label || "camera"}</option>`).join("");
-  const real = cams.find((c) => !/droidcam|obs|virtual/i.test(c.label));
-  if (real) { $("cam").value = real.deviceId; await startCam(real.deviceId); }
-  $("cam").onchange = (e) => startCam(e.target.value);
+async function selectCam(id) {
+  try {
+    await startCam(id);
+    lastHands = [];
+    await post("/api/reset", {});
+    if (usingPi) {
+      $("status").textContent = "Connecting to Raspberry Pi camera…";
+      monitorPi();
+    } else {
+      $("status").textContent = "Ready – raise your hands and sign";
+    }
+  } catch (e) {
+    $("status").textContent = "Camera error: " + e.message;
+  }
+}
+async function setupCams(hasPi) {
+  const select = $("cam");
+  select.replaceChildren();
+  if (hasPi) select.add(new Option("Raspberry Pi camera", "pi"));
+  select.add(new Option("Laptop camera", "laptop"));
+  select.value = hasPi ? "pi" : "laptop";
+  select.onchange = () => selectCam(select.value);
+  await selectCam(select.value);
+}
+
+async function monitorPi() {
+  if (!usingPi) return;
+  try {
+    const s = await (await fetch("/api/stream_status", { cache: "no-store" })).json();
+    if (!s.connected) $("status").textContent = `Pi camera: ${s.error || "connecting…"}`;
+    else if (!piImage.naturalWidth) $("status").textContent = "Pi camera connected; waiting for a frame…";
+    else if ($("status").textContent.startsWith("Pi camera:")) $("status").textContent = "Ready – raise your hands and sign";
+  } catch (e) {
+    $("status").textContent = "Pi camera status error: " + e.message;
+  }
+  if (usingPi) setTimeout(monitorPi, 1500);
 }
 
 // ── MediaPipe in the browser (same library as the SignBridge app) ───────────
@@ -177,13 +214,16 @@ function drawHands(hands) {
 
 async function loop() {
   requestAnimationFrame(loop);
-  if (video.readyState < 2) return;
+  const source = usingPi ? piImage : video;
+  const sourceWidth = usingPi ? piImage.naturalWidth : video.videoWidth;
+  const sourceHeight = usingPi ? piImage.naturalHeight : video.videoHeight;
+  if (usingPi ? (!piImage.complete || !sourceWidth) : video.readyState < 2) return;
   // keep the real camera shape (a wide picture squeezed into 640x480 would stretch the hand)
-  if (video.videoWidth && (cv.width !== video.videoWidth || cv.height !== video.videoHeight)) {
-    cv.width = video.videoWidth; cv.height = video.videoHeight;
+  if (sourceWidth && (cv.width !== sourceWidth || cv.height !== sourceHeight)) {
+    cv.width = sourceWidth; cv.height = sourceHeight;
   }
   // mirror the frame BEFORE MediaPipe, exactly like the training videos (selfie view)
-  ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, cv.width, cv.height); ctx.restore();
+  ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(source, 0, 0, cv.width, cv.height); ctx.restore();
   const now = performance.now();
   const sendNow = !busy && now - lastSend >= SEND_EVERY_MS;
   // take the picture BEFORE the dots are drawn on it (the server must see the clean camera picture)
@@ -207,7 +247,7 @@ async function loop() {
       return;
     }
     if (!landmarker) { $("status").textContent = "Loading browser MediaPipe…"; return; }
-    ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, cv.width, cv.height); ctx.restore();
+    ctx.save(); ctx.translate(cv.width, 0); ctx.scale(-1, 1); ctx.drawImage(source, 0, 0, cv.width, cv.height); ctx.restore();
     const res = landmarker.detectForVideo(cv, now);
     const hd = res.handedness || res.handednesses || [];
     const hands = (res.landmarks || []).map((pts, i) => ({
@@ -327,7 +367,7 @@ function setupGuide(info) {
     const info = await (await fetch("/api/info")).json();
     $("expect").innerHTML += info.words.map((w) => `<option value="${w.sign}">${w.english} – ${w.arabic}</option>`).join("");
     setupGuide(info);
-    await setupCams();
+    await setupCams(info.pi_camera);
     $("finder").onchange = async () => {
       $("swapBox").classList.toggle("hide", $("finder").value !== "browser");
       post("/api/reset", {});
